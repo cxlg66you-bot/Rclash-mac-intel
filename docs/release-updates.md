@@ -32,7 +32,7 @@ echo
 ```
 
 1. 本机从仓库变量读取更新公钥，运行完整的 macOS release 构建，检查应用签名与 arm64 架构。脚本不安装、不重启，不采用个人 GeoDB 目录或自定义内核路径。DMG 供手动安装，ZIP 供应用内更新。
-2. 脚本将两份安装包上传到以提交 SHA 为目标的 GitHub 草稿，草稿正文暂存公钥和两个 SHA-256。随后触发 `main` 上的 Desktop release。云端在 Windows、Linux 和 macOS Intel（`macos-13`，产物为 `macos-x86_64.zip/.dmg`）各构建两份安装包。日常 CI 仍包括 macOS 和 iOS 目标。
+2. 脚本将两份安装包上传到以提交 SHA 为目标的 GitHub 草稿，草稿正文暂存公钥和两个 SHA-256。随后触发 `main` 上的 Desktop release。云端在 Windows、Linux 和 macOS Intel（`macos-15-intel`，产物为 `macos-x86_64.zip/.dmg`）各构建两份安装包。日常 CI 仍包括 macOS 和 iOS 目标。
 3. 发布任务核对草稿状态、提交、公钥及下载摘要。[签名脚本](../scripts/sign-update.py)只在 GitHub 的签名步骤读取私钥，为八份安装包签署更新清单。发布前再次逐项比对十份附件，含 `Rclash-update.json` 和 `SHA256SUMS`。发布时用对应版本的变更记录替换草稿正文。
 4. 含预发布标识的版本仅发布为 Pre-release。正式版同步 Gitee，并从 `website` 分支部署官网。只有开启 Beta 通道的客户端接收测试版。
 
