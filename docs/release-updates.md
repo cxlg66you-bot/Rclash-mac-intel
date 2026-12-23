@@ -32,13 +32,13 @@ echo
 ```
 
 1. 本机从仓库变量读取更新公钥，运行完整的 macOS release 构建，检查应用签名与 arm64 架构。脚本不安装、不重启，不采用个人 GeoDB 目录或自定义内核路径。DMG 供手动安装，ZIP 供应用内更新。
-2. 脚本将两份安装包上传到以提交 SHA 为目标的 GitHub 草稿，草稿正文暂存公钥和两个 SHA-256。随后触发 `main` 上的 Desktop release。云端只构建 Windows、Linux 各两份安装包。日常 CI 仍包括 macOS 和 iOS 目标。
-3. 发布任务核对草稿状态、提交、公钥及下载摘要。[签名脚本](../scripts/sign-update.py)只在 GitHub 的签名步骤读取私钥，为六份安装包签署更新清单。发布前再次逐项比对八份附件，含 `Rclash-update.json` 和 `SHA256SUMS`。发布时用对应版本的变更记录替换草稿正文。
+2. 脚本将两份安装包上传到以提交 SHA 为目标的 GitHub 草稿，草稿正文暂存公钥和两个 SHA-256。随后触发 `main` 上的 Desktop release。云端在 Windows、Linux 和 macOS Intel（`macos-13`，产物为 `macos-x86_64.zip/.dmg`）各构建两份安装包。日常 CI 仍包括 macOS 和 iOS 目标。
+3. 发布任务核对草稿状态、提交、公钥及下载摘要。[签名脚本](../scripts/sign-update.py)只在 GitHub 的签名步骤读取私钥，为八份安装包签署更新清单。发布前再次逐项比对十份附件，含 `Rclash-update.json` 和 `SHA256SUMS`。发布时用对应版本的变更记录替换草稿正文。
 4. 含预发布标识的版本仅发布为 Pre-release。正式版同步 Gitee，并从 `website` 分支部署官网。只有开启 Beta 通道的客户端接收测试版。
 
 ### 分步操作与恢复
 
-- 仅打本机包用 `./packaging/build-macos.sh`。仅构建 Windows 和 Linux 时，在 Desktop release 留空 `publish_tag`。
+- 仅打本机包用 `./packaging/build-macos.sh`。设置 `RCLASH_MACOS_ARCH=x86_64` 可在 Apple Silicon Mac 上交叉构建 Intel 包。仅构建 Windows 和 Linux 时，在 Desktop release 留空 `publish_tag`。
 - `./scripts/release-macos.sh --stage-only` 只上传草稿。随后在同一提交上手动运行 Desktop release 并填写 `publish_tag`，或推送对应的版本标签。两种方式选其一。单独推标签无法生成 macOS 包。
 - 草稿完整但触发失败时，可从 `main` 手动触发。云端任务中断时优先重跑原任务的失败步骤，保留已上传且摘要相同的附件。不要修改草稿正文或手动发布。若草稿不完整、版本或摘要不符，先检查对应提交和文件，仅在确认未发布后清理错误草稿，已发布标签不得重用。
 

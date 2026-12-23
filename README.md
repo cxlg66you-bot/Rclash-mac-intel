@@ -34,6 +34,7 @@
 | 平台 | 安装包 | 使用方法 |
 | --- | --- | --- |
 | macOS · Apple Silicon | `macos-arm64.dmg`、`macos-arm64.zip` | 打开 DMG 或解压 ZIP，将 `Rclash.app` 拖入「应用程序」。应用使用 ad-hoc 签名，尚未公证。 |
+| macOS · Intel (x86_64) | `macos-x86_64.dmg`、`macos-x86_64.zip` | 打开 DMG 或解压 ZIP，将 `Rclash.app` 拖入「应用程序」。应用使用 ad-hoc 签名，尚未公证。 |
 | Windows · x86_64 | `windows-x86_64-setup.exe`、`windows-x86_64.zip` | 运行安装器后从开始菜单启动，或完整解压 ZIP 后运行 `rclash_app.exe`。程序未签名；开启 TUN 时按提示通过 UAC 安装内置系统服务。 |
 | Linux · x86_64 | `linux-x86_64.deb`、`linux-x86_64.tar.gz` | Debian / Ubuntu 可用 `sudo apt install ./Rclash-*.deb` 安装。也可解压 tar.gz 后运行 `Rclash.AppDir/usr/bin/rclash_app`。 |
 
@@ -45,7 +46,7 @@ App 默认跟随系统语言，支持 12 种界面语言，也可以在「设置
 
 旧版用户请先手动升级。自 v0.2.2 起，正式版默认在启动 30 秒后检查更新，之后每 6 小时检查一次。可在「设置 → 关于与诊断」关闭自动更新或手动检查。
 
-macOS Apple Silicon 和 Windows 默认安装版会在后台下载并校验更新。准备好后，概览右上角和设置页的版本旁会出现「安装更新」。窄窗口中，概览只显示下载图标。点击后，Rclash 会安装更新并自动重启。托管代理会短暂重启，恢复失败时会尝试回滚。暂时不安装也可以，下次启动会重新验证已下载的更新。
+macOS（Apple Silicon 与 Intel）和 Windows 默认安装版会在后台下载并校验更新。准备好后，概览右上角和设置页的版本旁会出现「安装更新」。窄窗口中，概览只显示下载图标。点击后，Rclash 会安装更新并自动重启。托管代理会短暂重启，恢复失败时会尝试回滚。暂时不安装也可以，下次启动会重新验证已下载的更新。
 
 Windows 便携版和 Linux 可在「关于与诊断」查看新版下载入口。
 

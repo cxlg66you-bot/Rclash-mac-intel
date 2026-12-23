@@ -34,6 +34,7 @@ Get the package for your platform from [GitHub Releases](https://github.com/2716
 | Platform | File ending | Installation |
 | --- | --- | --- |
 | macOS · Apple Silicon | `macos-arm64.dmg`, `macos-arm64.zip` | Open the DMG or extract the ZIP and drag `Rclash.app` into Applications. The app has an ad-hoc signature and has not been notarized. |
+| macOS · Intel (x86_64) | `macos-x86_64.dmg`, `macos-x86_64.zip` | Open the DMG or extract the ZIP and drag `Rclash.app` into Applications. The app has an ad-hoc signature and has not been notarized. |
 | Windows · x86_64 | `windows-x86_64-setup.exe`, `windows-x86_64.zip` | Run the installer and launch Rclash from Start, or extract the entire ZIP and run `rclash_app.exe`. The app is unsigned. Enabling TUN installs the bundled Windows service via UAC. |
 | Linux · x86_64 | `linux-x86_64.deb`, `linux-x86_64.tar.gz` | On Debian or Ubuntu, run `sudo apt install ./Rclash-*.deb`. Alternatively, extract the tar.gz and run `Rclash.AppDir/usr/bin/rclash_app`. |
 
@@ -45,7 +46,7 @@ Rclash follows your system language by default. Choose any of the 12 languages u
 
 If you use an older version, upgrade manually first. Starting with v0.2.2, official builds check for updates 30 seconds after launch and every six hours thereafter. Use **Settings → About & Diagnostics** to turn off automatic updates or check manually.
 
-On Apple Silicon Macs and default Windows installations, Rclash downloads and verifies updates in the background. Once ready, **Install update** appears at the top right of Home and next to the app version in Settings. In narrow windows, Home shows only the download icon. Select it to install and restart Rclash. The managed proxy restarts briefly. If recovery fails, Rclash attempts to restore the previous version. You can wait to install. Rclash rechecks the saved package on the next launch.
+On macOS (Apple Silicon and Intel) and default Windows installations, Rclash downloads and verifies updates in the background. Once ready, **Install update** appears at the top right of Home and next to the app version in Settings. In narrow windows, Home shows only the download icon. Select it to install and restart Rclash. The managed proxy restarts briefly. If recovery fails, Rclash attempts to restore the previous version. You can wait to install. Rclash rechecks the saved package on the next launch.
 
 Portable Windows and Linux builds show a download link under **About & Diagnostics**.
 

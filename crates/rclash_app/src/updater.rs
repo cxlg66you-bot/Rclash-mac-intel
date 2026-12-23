@@ -45,7 +45,7 @@ fn valid_root_name(name: &str) -> bool {
 
 fn installation() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
-    if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+    if cfg!(target_os = "macos") {
         let root = exe.ancestors().nth(EXE.split('/').count())?;
         if root.ends_with("Rclash.app") && exe == root.join(EXE) {
             return Some(root.to_owned());

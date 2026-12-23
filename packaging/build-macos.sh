@@ -2,6 +2,20 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+HOST_ARCH="$(uname -m)"
+case "${HOST_ARCH}" in
+  arm64) HOST_ARCH="aarch64" ;;
+  x86_64) HOST_ARCH="x86_64" ;;
+  *) echo "[Rclash macOS] Unsupported host architecture: ${HOST_ARCH}" >&2; exit 1 ;;
+esac
+ARCH="${RCLASH_MACOS_ARCH:-${HOST_ARCH}}"
+if [[ "${ARCH}" != "aarch64" && "${ARCH}" != "x86_64" ]]; then
+  echo "[Rclash macOS] Invalid RCLASH_MACOS_ARCH '${ARCH}' (expected aarch64 or x86_64)" >&2
+  exit 1
+fi
+if [[ "${ARCH}" != "${HOST_ARCH}" ]] && command -v rustup >/dev/null 2>&1; then
+  rustup target add "${ARCH}-apple-darwin" >/dev/null
+fi
 DIST_DIR="${ROOT_DIR}/dist/macos"
 APP_BUNDLE="${DIST_DIR}/Rclash.app"
 DRY_RUN=false
@@ -45,10 +59,14 @@ if [[ -n "${RCLASH_GEODB_DIR:-}" ]]; then
   fi
 fi
 
-echo "[Rclash macOS] Root: ${ROOT_DIR} (profile: ${CARGO_PROFILE})"
+echo "[Rclash macOS] Root: ${ROOT_DIR} (profile: ${CARGO_PROFILE}, arch: ${ARCH})"
 if [[ "$DRY_RUN" == "false" ]]; then
-  cargo build --locked --profile "${CARGO_PROFILE}" --manifest-path "${ROOT_DIR}/Cargo.toml" \
-    -p rclash_app -p rclash_script_runner -p rclash_service
+  CARGO_ARGS=(--locked --profile "${CARGO_PROFILE}" --manifest-path "${ROOT_DIR}/Cargo.toml"
+    -p rclash_app -p rclash_script_runner -p rclash_service)
+  if [[ "${ARCH}" != "${HOST_ARCH}" ]]; then
+    CARGO_ARGS+=(--target "${ARCH}-apple-darwin")
+  fi
+  cargo build "${CARGO_ARGS[@]}"
 fi
 
 rm -rf "${APP_BUNDLE}"
@@ -89,8 +107,12 @@ elif [[ -f "${FALLBACK_ICNS}" ]]; then
 fi
 
 if [[ "$DRY_RUN" == "false" ]]; then
+  target_dir="${ROOT_DIR}/target/${CARGO_PROFILE}"
+  if [[ "${ARCH}" != "${HOST_ARCH}" ]]; then
+    target_dir="${target_dir}/${ARCH}-apple-darwin"
+  fi
   for bin in rclash_app rclash_script_runner rclash_service; do
-    src="${ROOT_DIR}/target/${CARGO_PROFILE}/${bin}"
+    src="${target_dir}/${bin}"
     dst="${APP_BUNDLE}/Contents/MacOS/${bin}"
     if [[ "$CARGO_PROFILE" == "release-local" ]]; then
       # Keep Cargo's symbols for debugging. The bundle is re-signed below.
@@ -111,12 +133,22 @@ if [[ "$DRY_RUN" == "false" ]]; then
   codesign --force --deep --sign - "${APP_BUNDLE}"
   echo "[Rclash macOS] Ad-hoc signed ${APP_BUNDLE}"
   if [[ "$INSTALL" == "false" || "$NO_DMG" == "false" ]]; then
-    ditto -c -k --sequesterRsrc --keepParent "${APP_BUNDLE}" "${DIST_DIR}/Rclash-macos.zip"
+    if [[ "${ARCH}" == "aarch64" ]]; then
+      archive_suffix="macos"
+    else
+      archive_suffix="macos-${ARCH}"
+    fi
+    ditto -c -k --sequesterRsrc --keepParent "${APP_BUNDLE}" "${DIST_DIR}/Rclash-${archive_suffix}.zip"
   fi
 fi
 
 if [[ "$DRY_RUN" == "false" && "$NO_DMG" == "false" ]] && command -v hdiutil >/dev/null 2>&1; then
-  hdiutil create -volname "Rclash" -srcfolder "${APP_BUNDLE}" -ov -format UDZO "${DIST_DIR}/Rclash-macos.dmg"
+  if [[ "${ARCH}" == "aarch64" ]]; then
+    archive_suffix="macos"
+  else
+    archive_suffix="macos-${ARCH}"
+  fi
+  hdiutil create -volname "Rclash" -srcfolder "${APP_BUNDLE}" -ov -format UDZO "${DIST_DIR}/Rclash-${archive_suffix}.dmg"
 fi
 
 if [[ "$DRY_RUN" == "false" && "$INSTALL" == "true" ]]; then

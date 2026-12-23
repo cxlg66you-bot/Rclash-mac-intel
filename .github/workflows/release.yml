@@ -53,12 +53,18 @@ jobs:
             source: windows/Rclash-windows-x86_64
             platform: windows-x86_64
             formats: .zip -setup.exe
+          - os: macos-13
+            source: macos/Rclash-macos-x86_64
+            platform: macos-x86_64
+            formats: .zip .dmg
     runs-on: ${{ matrix.os }}
     env:
       RCLASH_CONCORD_FAST: '1'
       RCLASH_UPDATE_PUBLIC_KEY: ${{ needs.version.outputs.public_key }}
     steps:
       - uses: actions/checkout@v4
+      - if: runner.os == 'macOS'
+        run: ./packaging/build-macos.sh --full-release
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -142,7 +148,7 @@ jobs:
         env:
           RCLASH_UPDATE_PRIVATE_KEY: ${{ secrets.RCLASH_UPDATE_PRIVATE_KEY }}
         run: |
-          test "$(find . -type f | wc -l)" -eq 6
+          test "$(find . -type f | wc -l)" -eq 8
           python3 ../scripts/sign-update.py
       - name: Publish verified release
         env:

@@ -111,6 +111,7 @@ pub fn discard(paths: &AppPaths) {
 fn platform_suffix() -> Result<&'static str, CoreError> {
     match (std::env::consts::OS, std::env::consts::ARCH) {
         ("macos", "aarch64") => Ok("macos-arm64.zip"),
+        ("macos", "x86_64") => Ok("macos-x86_64.zip"),
         ("windows", "x86_64") => Ok("windows-x86_64-setup.exe"),
         _ => Err(CoreError::Unsupported("Manual update required".into())),
     }
@@ -517,6 +518,7 @@ mod tests {
         let load = |installed, suffix| cached_package(dir.path(), public, installed, suffix, false);
         let suffix = "macos-arm64.zip";
         assert!(load("0.2.3", suffix).unwrap().is_none());
+        assert!(load("0.2.2", "macos-x86_64.zip").is_err());
         assert!(load("0.2.2", "windows-x86_64-setup.exe").is_err());
         assert!(cached_package(dir.path(), &[0; 32], "0.2.2", suffix, false).is_err());
         let (version, package) = load("0.2.2", suffix).unwrap().unwrap();

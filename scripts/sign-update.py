@@ -17,7 +17,8 @@ def main():
         raise SystemExit("Expected a valid release tag")
     assets = {}
     for suffix in (
-        "macos-arm64.zip", "macos-arm64.dmg", "windows-x86_64-setup.exe",
+        "macos-arm64.zip", "macos-arm64.dmg", "macos-x86_64.zip",
+        "macos-x86_64.dmg", "windows-x86_64-setup.exe",
         "windows-x86_64.zip", "linux-x86_64.tar.gz", "linux-x86_64.deb",
     ):
         path = Path(f"Rclash-{tag}-{suffix}")

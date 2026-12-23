@@ -17,7 +17,21 @@ SHA256 = "09951474e403302178395fd6cafa2e6c24c1f02f91f4025c2f5495aff3fe7466"
 CA_DIGEST = "a41b5d356aea97a529fe27e0f7316d2f9d946d75927476cf9cf1b90637d00505"
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / ".cache" / (f"concord-{REV[:12]}" if os.name == "nt" else f"concord-{REV}")
-PREBUILT_DIR = ROOT / ".cache" / "concord-prebuilt" / REV[:12]
+
+
+def _macos_arch() -> str:
+    arch = os.environ.get("RCLASH_MACOS_ARCH") or ""
+    if not arch and sys.platform == "darwin":
+        arch = os.uname().machine
+    if arch == "arm64":
+        arch = "aarch64"
+    return arch or "host"
+
+
+_PREBUILT_TAG = REV[:12]
+if sys.platform == "darwin":
+    _PREBUILT_TAG = f"{_PREBUILT_TAG}-{_macos_arch()}"
+PREBUILT_DIR = ROOT / ".cache" / "concord-prebuilt" / _PREBUILT_TAG
 EXE = "concord.exe" if os.name == "nt" else "concord"
 LICENSE_FILES = ("LICENSE", "THIRD_PARTY_NOTICES.md")
 

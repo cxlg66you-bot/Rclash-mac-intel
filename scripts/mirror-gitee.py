@@ -20,6 +20,8 @@ PACKAGE_SUFFIXES = (
     "windows-x86_64-setup.exe",
     "linux-x86_64.deb",
     "macos-arm64.dmg",
+    "macos-x86_64.zip",
+    "macos-x86_64.dmg",
     "windows-x86_64.zip",
     "linux-x86_64.tar.gz",
 )

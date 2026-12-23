@@ -29,7 +29,7 @@ def main(mode):
     sha = os.environ["GITHUB_SHA"]
     public_key = os.environ["RCLASH_UPDATE_PUBLIC_KEY"]
     out = Path("output")
-    mac = [out / f"Rclash-{tag}-macos-arm64.{ext}" for ext in ("dmg", "zip")]
+    mac = [out / f"Rclash-{tag}-macos-{arch}.{ext}" for arch in ("arm64", "x86_64") for ext in ("dmg", "zip")]
     notes, assets = verify_draft(tag, sha)
     if mode == "collect":
         for path in mac:

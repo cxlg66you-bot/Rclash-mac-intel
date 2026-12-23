@@ -1,5 +1,9 @@
 # 版本记录
 
+## 未发布
+
+- **macOS Intel 适配**：新增 `macos-x86_64` 安装包（DMG 与 ZIP），由 Desktop release 在 `macos-13` 上构建；应用内更新支持 Intel Mac 默认安装版；`build-macos.sh` 支持 `RCLASH_MACOS_ARCH` 交叉构建。
+
 ## 0.2.8-beta.2
 
 本次测试版加入订阅自动更新和链式代理，改进下载失败提示。正式版用户不会自动收到测试版。
