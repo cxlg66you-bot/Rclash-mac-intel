@@ -1,0 +1,49 @@
+name: Sync upstream
+
+on:
+  schedule:
+    # 每 6 小时检查上游 main 并自动合并。
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Merge upstream main
+        id: merge
+        env:
+          UPSTREAM: https://github.com/2716190547/Rclash.git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --no-tags "$UPSTREAM" main
+          upstream_sha="$(git rev-parse FETCH_HEAD)"
+          if git merge-base --is-ancestor "$upstream_sha" HEAD; then
+            echo "Already up to date with upstream ${upstream_sha:0:7}"
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git merge --no-edit -m "Merge upstream main (${upstream_sha:0:7})" "$upstream_sha"; then
+            echo "merged=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Upstream merge conflict. Fetch 2716190547/Rclash main and merge locally."
+            git diff --name-only --diff-filter=U || true
+            exit 1
+          fi
+
+      - name: Push merged main
+        if: steps.merge.outputs.merged == 'true'
+        run: git push origin HEAD:main
