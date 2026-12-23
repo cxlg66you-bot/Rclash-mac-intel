@@ -67,9 +67,17 @@ if [[ "$DRY_RUN" == "false" ]]; then
     CARGO_ARGS+=(--target "${ARCH}-apple-darwin")
   fi
   # Skip the crates.io index update when the dependency cache is already warm.
-  if [[ "${RCLASH_CARGO_OFFLINE:-}" == "1" || "${RCLASH_CARGO_OFFLINE:-}" == "true" || "${CARGO_NET_OFFLINE:-}" == "true" ]]; then
+  offline="${RCLASH_CARGO_OFFLINE:-}"
+  if [[ "${offline}" == "1" || "${offline}" == "true" || "${CARGO_NET_OFFLINE:-}" == "true" ]]; then
     CARGO_ARGS+=(--offline)
-    echo "[Rclash macOS] Cargo offline mode enabled"
+    echo "[Rclash macOS] Cargo offline mode enabled (forced)"
+  elif [[ "${offline}" == "0" || "${offline}" == "false" ]]; then
+    echo "[Rclash macOS] Cargo offline mode disabled"
+  elif cargo fetch --locked --offline --manifest-path "${ROOT_DIR}/Cargo.toml" >/dev/null 2>&1; then
+    CARGO_ARGS+=(--offline)
+    echo "[Rclash macOS] Cargo offline mode enabled (dependency cache warm)"
+  else
+    echo "[Rclash macOS] Cargo offline mode unavailable; fetching dependencies"
   fi
   cargo build "${CARGO_ARGS[@]}"
 fi

@@ -59,8 +59,17 @@ Write-Host "[Rclash Windows] Root: $RootDir (profile: $ProfileName)"
 if (-not $DryRun) {
     $CargoArgs = @('build', '--locked', '--profile', $ProfileName, '--manifest-path', (Join-Path $RootDir "Cargo.toml"), '-p', 'rclash_app', '-p', 'rclash_script_runner', '-p', 'rclash_service')
     # Skip the crates.io index update when the dependency cache is already warm.
-    if ($env:RCLASH_CARGO_OFFLINE -in @('1', 'true') -or $env:CARGO_NET_OFFLINE -eq 'true') {
+    $offline = $env:RCLASH_CARGO_OFFLINE
+    if ($offline -in @('1', 'true') -or $env:CARGO_NET_OFFLINE -eq 'true') {
         $CargoArgs += '--offline'
+        Write-Host "[Rclash Windows] Cargo offline mode enabled (forced)"
+    } elseif ($offline -in @('0', 'false')) {
+        Write-Host "[Rclash Windows] Cargo offline mode disabled"
+    } elseif ((& cargo fetch --locked --offline --manifest-path (Join-Path $RootDir "Cargo.toml") *> $null; $LASTEXITCODE -eq 0)) {
+        $CargoArgs += '--offline'
+        Write-Host "[Rclash Windows] Cargo offline mode enabled (dependency cache warm)"
+    } else {
+        Write-Host "[Rclash Windows] Cargo offline mode unavailable; fetching dependencies"
     }
     cargo @CargoArgs
     if ($LASTEXITCODE -ne 0) { throw "Cargo build failed" }
