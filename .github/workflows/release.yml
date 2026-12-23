@@ -68,6 +68,7 @@ jobs:
           }
       - run: rustup show active-toolchain
       - uses: Swatinem/rust-cache@v2
+        id: rust-cache
         with:
           cache-on-failure: true
           shared-key: desktop-release
@@ -90,8 +91,14 @@ jobs:
           'C:\Program Files\NASM' >> $env:GITHUB_PATH
           'LIBCLANG_PATH=C:\Program Files\LLVM\bin' >> $env:GITHUB_ENV
       - if: runner.os == 'macOS'
+        env:
+          # Warm cargo cache: skip the crates.io index update. Left empty on a
+          # cold cache so a first build can still fetch dependencies.
+          RCLASH_CARGO_OFFLINE: ${{ steps.rust-cache.outputs.cache-hit }}
         run: ./packaging/build-macos.sh --full-release
       - if: runner.os == 'Windows'
+        env:
+          RCLASH_CARGO_OFFLINE: ${{ steps.rust-cache.outputs.cache-hit }}
         run: ./packaging/build-windows.ps1
       - shell: bash
         run: |

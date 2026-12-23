@@ -66,6 +66,11 @@ if [[ "$DRY_RUN" == "false" ]]; then
   if [[ "${ARCH}" != "${HOST_ARCH}" ]]; then
     CARGO_ARGS+=(--target "${ARCH}-apple-darwin")
   fi
+  # Skip the crates.io index update when the dependency cache is already warm.
+  if [[ "${RCLASH_CARGO_OFFLINE:-}" == "1" || "${RCLASH_CARGO_OFFLINE:-}" == "true" || "${CARGO_NET_OFFLINE:-}" == "true" ]]; then
+    CARGO_ARGS+=(--offline)
+    echo "[Rclash macOS] Cargo offline mode enabled"
+  fi
   cargo build "${CARGO_ARGS[@]}"
 fi
 

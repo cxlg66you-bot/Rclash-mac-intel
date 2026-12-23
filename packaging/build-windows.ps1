@@ -57,7 +57,12 @@ function Assert-ConcordBuildToolchain {
 
 Write-Host "[Rclash Windows] Root: $RootDir (profile: $ProfileName)"
 if (-not $DryRun) {
-    cargo build --locked --profile $ProfileName --manifest-path (Join-Path $RootDir "Cargo.toml") -p rclash_app -p rclash_script_runner -p rclash_service
+    $CargoArgs = @('build', '--locked', '--profile', $ProfileName, '--manifest-path', (Join-Path $RootDir "Cargo.toml"), '-p', 'rclash_app', '-p', 'rclash_script_runner', '-p', 'rclash_service')
+    # Skip the crates.io index update when the dependency cache is already warm.
+    if ($env:RCLASH_CARGO_OFFLINE -in @('1', 'true') -or $env:CARGO_NET_OFFLINE -eq 'true') {
+        $CargoArgs += '--offline'
+    }
+    cargo @CargoArgs
     if ($LASTEXITCODE -ne 0) { throw "Cargo build failed" }
 }
 
