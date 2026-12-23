@@ -19,7 +19,7 @@ def main():
     for suffix in (
         "macos-arm64.zip", "macos-arm64.dmg", "macos-x86_64.zip",
         "macos-x86_64.dmg", "windows-x86_64-setup.exe",
-        "windows-x86_64.zip", "linux-x86_64.tar.gz", "linux-x86_64.deb",
+        "windows-x86_64.zip",
     ):
         path = Path(f"Rclash-{tag}-{suffix}")
         with path.open("rb") as source:

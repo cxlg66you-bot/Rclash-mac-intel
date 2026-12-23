@@ -36,9 +36,8 @@ Get the package for your platform from [GitHub Releases](https://github.com/2716
 | macOS · Apple Silicon | `macos-arm64.dmg`, `macos-arm64.zip` | Open the DMG or extract the ZIP and drag `Rclash.app` into Applications. The app has an ad-hoc signature and has not been notarized. |
 | macOS · Intel (x86_64) | `macos-x86_64.dmg`, `macos-x86_64.zip` | Open the DMG or extract the ZIP and drag `Rclash.app` into Applications. The app has an ad-hoc signature and has not been notarized. |
 | Windows · x86_64 | `windows-x86_64-setup.exe`, `windows-x86_64.zip` | Run the installer and launch Rclash from Start, or extract the entire ZIP and run `rclash_app.exe`. The app is unsigned. Enabling TUN installs the bundled Windows service via UAC. |
-| Linux · x86_64 | `linux-x86_64.deb`, `linux-x86_64.tar.gz` | On Debian or Ubuntu, run `sudo apt install ./Rclash-*.deb`. Alternatively, extract the tar.gz and run `Rclash.AppDir/usr/bin/rclash_app`. |
 
-Available formats vary by release. On Windows and Linux, use v0.2.2 or later to avoid the startup crash in v0.2.0.
+Available formats vary by release. On Windows, use v0.2.2 or later to avoid the startup crash in v0.2.0. This repository's release workflow does not build Linux packages; build one locally with `./packaging/build-linux.sh` if needed.
 
 Rclash follows your system language by default. Choose any of the 12 languages under **Settings → Language**. Appearance can follow the system or stay in light or dark mode.
 
@@ -95,7 +94,7 @@ The [toolchain](rust-toolchain.toml) pins Rust 1.100.0. The UI uses [Mark UI](ve
 
 The Windows installer requires NSIS 3. The Linux DEB requires `dpkg-dev`. For archive-only builds, use `--no-dmg` on macOS, `-ZipOnly` on Windows, or `--tar-only` on Linux.
 
-For local macOS updates, run `./packaging/build-macos.sh --install --no-dmg`. [Configure the update signing keys](docs/release-updates.md) before the first release. Before publishing, sync the workspace version in `Cargo.toml`, `Cargo.lock`, and [CHANGELOG.md](CHANGELOG.md). After pushing the release commit to `main`, run `./scripts/release-macos.sh` from a clean checkout on an Apple Silicon Mac. It builds the DMG and ZIP locally, uploads them to a draft, and starts Desktop release to build Windows and Linux packages, sign the update manifest and publish. Stable releases sync to Gitee automatically. Never reuse a published tag.
+For local macOS updates, run `./packaging/build-macos.sh --install --no-dmg`. [Configure the update signing keys](docs/release-updates.md) before the first release. Before publishing, sync the workspace version in `Cargo.toml`, `Cargo.lock`, and [CHANGELOG.md](CHANGELOG.md). After pushing the release commit to `main`, run `./scripts/release-macos.sh` from a clean checkout on an Apple Silicon Mac. It builds the DMG and ZIP locally, uploads them to a draft, and starts Desktop release to build Windows and macOS Intel packages, sign the update manifest and publish. Stable releases sync to Gitee automatically. Never reuse a published tag.
 
 ## License and community
 

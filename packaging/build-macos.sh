@@ -100,10 +100,13 @@ if [[ -d "${ICON_SRC}" ]] && xcrun --find actool >/dev/null 2>&1; then
     --output-format human-readable-text \
     --output-partial-info-plist "${PARTIAL_PLIST}" >/dev/null
   rm -f "${PARTIAL_PLIST}"
-  echo "[Rclash macOS] Compiled Liquid Glass AppIcon.icon -> Assets.car + AppIcon.icns"
-elif [[ -f "${FALLBACK_ICNS}" ]]; then
+  echo "[Rclash macOS] Compiled Liquid Glass AppIcon.icon"
+fi
+# Finder and older macOS read AppIcon.icns; the Liquid Glass actool output only
+# guarantees Assets.car, so always provide the .icns fallback when missing.
+if [[ ! -s "${APP_BUNDLE}/Contents/Resources/AppIcon.icns" && -f "${FALLBACK_ICNS}" ]]; then
   cp "${FALLBACK_ICNS}" "${APP_BUNDLE}/Contents/Resources/AppIcon.icns"
-  echo "[Rclash macOS] Copied fallback AppIcon.icns"
+  echo "[Rclash macOS] Copied AppIcon.icns fallback"
 fi
 
 if [[ "$DRY_RUN" == "false" ]]; then

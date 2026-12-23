@@ -2,7 +2,7 @@
 
 ## 未发布
 
-- **macOS Intel 适配**：新增 `macos-x86_64` 安装包（DMG 与 ZIP），由 Desktop release 在 `macos-15-intel` 上构建；应用内更新支持 Intel Mac 默认安装版；`build-macos.sh` 支持 `RCLASH_MACOS_ARCH` 交叉构建。
+- **macOS Intel 适配**：新增 `macos-x86_64` 安装包（DMG 与 ZIP），由 Desktop release 在 `macos-15-intel` 上构建；应用内更新支持 Intel Mac 默认安装版；`build-macos.sh` 支持 `RCLASH_MACOS_ARCH` 交叉构建；修复 macOS 安装包缺少 `AppIcon.icns` 时无应用图标的问题；Desktop release 不再构建 Linux 安装包。
 
 ## 0.2.8-beta.2
 
